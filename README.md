@@ -21,6 +21,25 @@ A fully functional, 100% offline password manager built with Python and tkinter.
 
 ## Installation
 
+### Windows Executable (Easiest Option)
+
+A pre-built Windows executable is available in the `dist` folder:
+- **File**: `dist/PasswordManager.exe`
+- **Size**: ~18 MB
+- **Requirements**: Windows 10 or later
+- **No Python installation needed!** Just double-click to run.
+
+To rebuild the executable yourself:
+```bash
+python build_exe.py
+```
+Or use the batch file:
+```bash
+build_exe.bat
+```
+
+### Running from Source Code
+
 ### For Arch Linux:
 
 1. Install tkinter system libraries:
@@ -60,6 +79,12 @@ pip install cryptography
 ## Usage
 
 ### Running the Application
+
+**Windows (Executable):**
+- Simply double-click `dist/PasswordManager.exe`
+- No Python installation required!
+
+**Windows/Linux/macOS (From Source):**
 
 If using a virtual environment:
 ```bash

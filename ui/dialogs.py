@@ -21,7 +21,7 @@ class PasswordDialog:
         
         self.dialog = tk.Toplevel(parent)
         self.dialog.title(title)
-        self.dialog.geometry("500x450")
+        self.dialog.geometry("500x520")
         self.dialog.configure(bg=config.COLORS['bg_primary'])
         self.dialog.transient(parent)
         self.dialog.grab_set()
@@ -33,8 +33,8 @@ class PasswordDialog:
         """Center dialog on screen"""
         self.dialog.update_idletasks()
         x = (self.dialog.winfo_screenwidth() // 2) - (500 // 2)
-        y = (self.dialog.winfo_screenheight() // 2) - (450 // 2)
-        self.dialog.geometry(f"500x450+{x}+{y}")
+        y = (self.dialog.winfo_screenheight() // 2) - (520 // 2)
+        self.dialog.geometry(f"500x520+{x}+{y}")
     
     def _build_ui(self, title, header_color):
         """Build dialog UI"""
@@ -113,9 +113,40 @@ class PasswordDialog:
         
         password_entry.bind("<KeyRelease>", lambda e: self._update_strength())
         
+        # Password length control
+        length_frame = tk.Frame(self.content, bg=config.COLORS['bg_primary'])
+        length_frame.grid(row=6, column=0, sticky="ew", pady=(0, 10))
+        
+        length_label_frame = tk.Frame(length_frame, bg=config.COLORS['bg_primary'])
+        length_label_frame.pack(fill=tk.X, pady=(0, 5))
+        
+        tk.Label(length_label_frame, text="Password Length", font=("Segoe UI", 10),
+                bg=config.COLORS['bg_primary'], fg=config.COLORS['text_secondary'],
+                anchor="w").pack(side=tk.LEFT)
+        
+        self.length_var = tk.IntVar(value=16)
+        length_value_var = tk.StringVar(value="16")
+        length_value_label = tk.Label(length_label_frame,
+                                      textvariable=length_value_var,
+                                      font=("Segoe UI", 10, "bold"),
+                                      bg=config.COLORS['bg_primary'],
+                                      fg=config.COLORS['accent_primary'])
+        length_value_label.pack(side=tk.RIGHT)
+        
+        def update_length_label(val):
+            length_value_var.set(str(int(float(val))))
+        
+        length_scale = tk.Scale(length_frame, from_=8, to=64, orient=tk.HORIZONTAL,
+                               variable=self.length_var, command=update_length_label,
+                               font=("Segoe UI", 9), bg=config.COLORS['bg_primary'],
+                               fg=config.COLORS['text_primary'], highlightthickness=0,
+                               activebackground=config.COLORS['accent_primary'],
+                               troughcolor=config.COLORS['border'])
+        length_scale.pack(fill=tk.X)
+        
         # Controls
         controls = tk.Frame(self.content, bg=config.COLORS['bg_primary'])
-        controls.grid(row=6, column=0, sticky="w", pady=(0, 20))
+        controls.grid(row=7, column=0, sticky="w", pady=(0, 20))
         
         def toggle_visibility():
             if password_entry.cget('show') == '•':
@@ -131,7 +162,7 @@ class PasswordDialog:
         toggle_btn.pack(side=tk.LEFT, padx=(0, 10))
         
         def generate_and_fill():
-            generated = generate_strong_password(16)
+            generated = generate_strong_password(self.length_var.get())
             password_entry.delete(0, tk.END)
             password_entry.insert(0, generated)
             password_entry.config(show='')
@@ -159,7 +190,7 @@ class PasswordDialog:
     def _build_buttons(self):
         """Build dialog buttons"""
         button_frame = tk.Frame(self.content, bg=config.COLORS['bg_primary'])
-        button_frame.grid(row=7, column=0, sticky="ew", pady=(10, 0))
+        button_frame.grid(row=8, column=0, sticky="ew", pady=(10, 0))
         
         ModernButton(button_frame, "Cancel", self.dialog.destroy,
                     config.COLORS['text_light'], config.COLORS['text_secondary'],
